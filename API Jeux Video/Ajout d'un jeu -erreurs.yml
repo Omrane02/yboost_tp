@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "title": "Elden Ring",
+        "title": "",
         "editor": "Bandai Namco",
         "releaseYear": 2022,
         "genre": "Action-RPG",
@@ -34,11 +34,30 @@ runtime:
         };
 
 
-        test("requête principale (note 11) -> 400", function () {
+        async function send(method, path, body) {
+          try {
+            const r = await axios({ method: method, url: url + path, data: body });
+            return { status: r.status, data: r.data };
+          } catch (err) {
+            if (err.response) return { status: err.response.status, data: err.response.data };
+            throw err;
+          }
+        }
+
+
+        test("requête principale (titre vide, note 11) -> 400", function () {
           expect(res.getStatus()).to.equal(400);
         });
 
-        // 400
+        test("format d'erreur avec les détails", function () {
+          expect(res.getBody().error).to.equal("Données invalides");
+          expect(res.getBody().details).to.deep.equal([
+            "Le titre est obligatoire",
+            "La note doit être comprise entre 0 et 10"
+          ]);
+        });
+
+        //400
         const invalidCases = [
           ["rating manquant", { ...valid, rating: undefined }],
           ["titre vide", { ...valid, title: "   " }],
@@ -52,7 +71,7 @@ runtime:
 
         for (const [name, body] of invalidCases) {
           test(name + " -> 400", async function () {
-            const r = await axios.post(url, body, { validateStatus: () => true });
+            const r = await send("post", "", body);
             expect(r.status).to.equal(400);
           });
         }
@@ -67,18 +86,17 @@ runtime:
 
         for (const [name, body] of validCases) {
           test(name + " -> 201", async function () {
-            const r = await axios.post(url, body, { validateStatus: () => true });
+            const r = await send("post", "", body);
             expect(r.status).to.equal(201);
-            await axios.delete(url + "/" + r.data.id, { validateStatus: () => true });
+            await send("delete", "/" + r.data.id);
           });
         }
-
-
+        //retirer les esapces aux extremites
         test("le titre est nettoyé", async function () {
-          const r = await axios.post(url, { ...valid, title: "  Tetris  " }, { validateStatus: () => true });
+          const r = await send("post", "", { ...valid, title: "  Tetris  " });
           expect(r.status).to.equal(201);
           expect(r.data.title).to.equal("Tetris");
-          await axios.delete(url + "/" + r.data.id, { validateStatus: () => true });
+          await send("delete", "/" + r.data.id);
         });
 
 settings:
