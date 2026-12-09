@@ -161,10 +161,14 @@ components:
           example: 9.2
     Error:
       type: object
+      required:
+        - error
       properties:
-        message:
+        error:
           type: string
           example: Jeu introuvable
+        details:
+          description: Informations complémentaires sur l'erreur (par exemple les champs invalides).
 
   responses:
     BadRequest:
