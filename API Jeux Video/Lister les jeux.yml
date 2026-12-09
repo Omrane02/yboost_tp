@@ -1,0 +1,28 @@
+info:
+  name: Lister les jeux
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/games"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("répond 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("renvoie un tableau", function () {
+          expect(res.getBody()).to.be.an("array");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

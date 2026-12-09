@@ -50,9 +50,10 @@ paths:
       - name: id
         in: path
         required: true
-        description: Identifiant du jeu.
+        description: Identifiant du jeu (entier strictement positif).
         schema:
           type: integer
+          minimum: 1
           example: 3
     get:
       summary: Récupérer un jeu
@@ -119,21 +120,29 @@ components:
       properties:
         id:
           type: integer
+          minimum: 1
           example: 1
         title:
           type: string
+          minLength: 1
           example: Hades
         editor:
           type: string
+          minLength: 1
           example: Supergiant Games
         releaseYear:
           type: integer
+          minimum: 1950
+          maximum: 2100
           example: 2020
         genre:
           type: string
+          minLength: 1
           example: Roguelike
         rating:
           type: number
+          minimum: 0
+          maximum: 10
           example: 9.2
     CreateGameInput:
       type: object
@@ -146,18 +155,25 @@ components:
       properties:
         title:
           type: string
+          minLength: 1
           example: Hades
         editor:
           type: string
+          minLength: 1
           example: Supergiant Games
         releaseYear:
           type: integer
+          minimum: 1950
+          maximum: 2100
           example: 2020
         genre:
           type: string
+          minLength: 1
           example: Roguelike
         rating:
           type: number
+          minimum: 0
+          maximum: 10
           example: 9.2
     Error:
       type: object
@@ -166,13 +182,13 @@ components:
       properties:
         error:
           type: string
-          example: Jeu introuvable
+          example: Données invalides
         details:
-          description: Informations complémentaires sur l'erreur (par exemple les champs invalides).
+          description: Informations complémentaires sur l'erreur (par exemple la liste des champs invalides).
 
   responses:
     BadRequest:
-      description: Requête invalide (identifiant non numérique ou données manquantes ou incorrectes).
+      description: Requête invalide (identifiant incorrect, JSON mal formé, champ manquant ou valeur hors limites).
       content:
         application/json:
           schema:

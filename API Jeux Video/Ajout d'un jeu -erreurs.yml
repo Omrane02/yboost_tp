@@ -1,0 +1,89 @@
+info:
+  name: Ajout d'un jeu -erreurs
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/games"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Elden Ring",
+        "editor": "Bandai Namco",
+        "releaseYear": 2022,
+        "genre": "Action-RPG",
+        "rating": 11
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const axios = require("axios");
+        const url = "http://localhost:3000/api/games";
+
+        const valid = {
+          title: "Elden Ring",
+          editor: "Bandai Namco",
+          releaseYear: 2022,
+          genre: "Action-RPG",
+          rating: 9.5
+        };
+
+
+        test("requête principale (note 11) -> 400", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        // 400
+        const invalidCases = [
+          ["rating manquant", { ...valid, rating: undefined }],
+          ["titre vide", { ...valid, title: "   " }],
+          ["note négative", { ...valid, rating: -1 }],
+          ["note en texte", { ...valid, rating: "9" }],
+          ["année trop ancienne", { ...valid, releaseYear: 1949 }],
+          ["année trop récente", { ...valid, releaseYear: 2101 }],
+          ["année décimale", { ...valid, releaseYear: 2022.5 }],
+          ["corps en tableau", [valid]]
+        ];
+
+        for (const [name, body] of invalidCases) {
+          test(name + " -> 400", async function () {
+            const r = await axios.post(url, body, { validateStatus: () => true });
+            expect(r.status).to.equal(400);
+          });
+        }
+
+        // 201
+        const validCases = [
+          ["année minimale", { ...valid, releaseYear: 1950 }],
+          ["année maximale", { ...valid, releaseYear: 2100 }],
+          ["note minimale", { ...valid, rating: 0 }],
+          ["note maximale", { ...valid, rating: 10 }]
+        ];
+
+        for (const [name, body] of validCases) {
+          test(name + " -> 201", async function () {
+            const r = await axios.post(url, body, { validateStatus: () => true });
+            expect(r.status).to.equal(201);
+            await axios.delete(url + "/" + r.data.id, { validateStatus: () => true });
+          });
+        }
+
+
+        test("le titre est nettoyé", async function () {
+          const r = await axios.post(url, { ...valid, title: "  Tetris  " }, { validateStatus: () => true });
+          expect(r.status).to.equal(201);
+          expect(r.data.title).to.equal("Tetris");
+          await axios.delete(url + "/" + r.data.id, { validateStatus: () => true });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

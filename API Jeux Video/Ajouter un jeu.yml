@@ -1,0 +1,38 @@
+info:
+  name: Ajouter un jeu
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/games"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Elden Ring",
+        "editor": "Bandai Namco",
+        "releaseYear": 2022,
+        "genre": "Action-RPG",
+        "rating": 9.5
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("répond 201", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("renvoie le jeu créé avec un id", function () {
+          expect(res.getBody().id).to.be.a("number");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
