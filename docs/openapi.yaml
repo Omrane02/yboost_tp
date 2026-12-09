@@ -184,7 +184,12 @@ components:
           type: string
           example: Données invalides
         details:
-          description: Informations complémentaires sur l'erreur (par exemple la liste des champs invalides).
+          type: array
+          items:
+            type: string
+          example:
+            - Le titre est obligatoire
+            - La note doit être comprise entre 0 et 10
 
   responses:
     BadRequest:
