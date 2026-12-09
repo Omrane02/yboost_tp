@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "title": "Elden Ring",
+        "title": "Elden Ringos",
         "editor": "Bandai Namco",
         "releaseYear": 2022,
         "genre": "Action-RPG",

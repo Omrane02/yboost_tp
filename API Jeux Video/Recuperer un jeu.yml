@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/games/1"
+  url: "{{baseUrl}}/api/games/36"
   auth: inherit
 
 runtime:
