@@ -1,0 +1,68 @@
+info:
+  name: Supprimer un jeu
+  type: http
+  seq: 8
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/games/{{deleteId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const axios = require("axios");
+
+        const r = await axios.post("http://localhost:3000/api/games", {
+          title: "Jeu à supprimer",
+          editor: "Test",
+          releaseYear: 2020,
+          genre: "Test",
+          rating: 5
+        });
+
+        bru.setVar("deleteId", r.data.id);
+    - type: tests
+      code: |-
+        const axios = require("axios");
+        const url = "http://localhost:3000/api/games";
+        const id = bru.getVar("deleteId");
+
+        // Envoie une requête et renvoie le code HTTP, même en cas d'erreur 4xx/5xx
+        async function statusOf(method, path) {
+          try {
+            const r = await axios({ method: method, url: url + path });
+            return r.status;
+          } catch (err) {
+            if (err.response) return err.response.status;
+            throw err;
+          }
+        }
+
+        test("suppression -> 204", function () {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+        test("aucun corps de réponse", function () {
+          expect(res.getBody() || "").to.equal("");
+        });
+
+        test("le jeu n'existe plus -> 404 au GET", async function () {
+          expect(await statusOf("get", "/" + id)).to.equal(404);
+        });
+
+        test("supprimer à nouveau -> 404", async function () {
+          expect(await statusOf("delete", "/" + id)).to.equal(404);
+        });
+
+        test("identifiant invalide -> 400", async function () {
+          expect(await statusOf("delete", "/abc")).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
