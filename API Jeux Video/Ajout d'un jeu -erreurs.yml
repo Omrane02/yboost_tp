@@ -11,8 +11,8 @@ http:
     data: |-
       {
         "title": "",
-        "editor": "Bandai Namco",
-        "releaseYear": 2022,
+        "editor": 12,
+        "releaseYear": "yes",
         "genre": "Action-RPG",
         "rating": 11
       }

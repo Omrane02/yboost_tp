@@ -14,7 +14,7 @@ http:
         "editor": "FromSoftware",
         "releaseYear": 2019,
         "genre": "Action-adventure",
-        "rating": 7
+        "rating": 10
       }
   auth: inherit
 

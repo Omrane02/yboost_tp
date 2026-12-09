@@ -5,7 +5,7 @@ info:
 
 http:
   method: DELETE
-  url: "{{baseUrl}}/api/games/{{deleteId}}"
+  url: "{{baseUrl}}/api/games/36"
   auth: inherit
 
 runtime:

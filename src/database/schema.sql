@@ -1,0 +1,10 @@
+DROP TABLE IF EXISTS games;
+
+CREATE TABLE games (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    editor TEXT NOT NULL,
+    release_year INTEGER NOT NULL CHECK (release_year BETWEEN 1950 AND 2100),
+    genre TEXT NOT NULL,
+    rating REAL NOT NULL CHECK (rating BETWEEN 0 AND 10)
+);
